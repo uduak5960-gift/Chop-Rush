@@ -297,7 +297,7 @@ function updateCart(){
   if(!cart.length){box.innerHTML='<p style="margin-top:20px;color:#888">Cart is empty. Add something delicious!</p>'}
   else{box.innerHTML=cart.map((i,idx)=>`<div class="cart-item"><img src="${i.img}"><div style="flex:1"><b style="font-size:14px">${i.name}</b><br><span style="color:#0a9d5c;font-weight:700">₦${i.price.toLocaleString()}</span></div><span style="cursor:pointer" onclick="removeItem(${idx})">✕</span></div>`).join('')}
   const msg=cart.map(i=>`${i.name} - ₦${i.price}`).join('%0A');
-  document.getElementById('checkoutBtn').href=`https://wa.me/2348100000000?text=Hello%20ChopRush!%20I%20want%20to%20order:%0A${msg}%0A%0ATotal: ₦${total}`;
+  document.getElementById('checkoutBtn').href=`https://wa.me/2347019676573?text=Hello%20ChopRush!%20I%20want%20to%20order:%0A${msg}%0A%0ATotal: ₦${total}`;
 }
 function removeItem(idx){cart.splice(idx,1);updateCart()}
 function clearCart(){cart=[];updateCart()}
