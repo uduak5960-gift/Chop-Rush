@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHOPRUSH Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#fffaf3;color:#222}
+header{background:#14100a;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{color:#ffcc00;font-weight:900;font-size:22px}
+.logo span{color:#ff3c00}
+header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:#ffcc00;color:#000;padding:9px 18px;border-radius:20px}
+.main{padding:24px 5%;max-width:1200px;margin:auto}
+.main h1{font-family:'Playfair Display',serif;font-size:30px}
+.main h1 span{color:#ff3c00}
+.live{width:10px;height:10px;background:#00c853;border-radius:50%;display:inline-block;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat{background:#fff;padding:20px;border-radius:18px;box-shadow:0 8px 25px rgba(0,0,0,.06);border-left:6px solid #ffcc00}
+.stat:nth-child(2){border-left-color:#ff3c00}
+.stat:nth-child(3){border-left-color:#0a9d5c}
+.stat:nth-child(4){border-left-color:#111}
+.stat small{color:#888}
+.stat b{font-size:30px;display:block;margin:5px 0}
+.box{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.06);margin-bottom:18px}
+.box h3{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:#888;padding:10px 6px;border-bottom:1px solid #eee}
+td{padding:11px 6px;border-bottom:1px solid #f5f5f5}
+.pill{background:#d1f7e5;color:#0a7a4a;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.pill.yellow{background:#fff3cd;color:#7a5a00}
+.food-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f2f2f2}
+.bar{height:8px;background:#eee;border-radius:10px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#ffcc00}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.btn{background:#111;color:#fff;border:none;padding:11px 20px;border-radius:30px;cursor:pointer;font-weight:700}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CHOP<span>RUSH</span> ADMIN</div>
+  <a href="chop.html">← View Website</a>
+</header>
+
+<div class="main">
+  <h1>Welcome back, <span>ANTAI 👋</span></h1>
+  <p style="color:#666">Live from Firebase <span class="live"></span> <span id="status">Connecting...</span></p>
+
+  <div class="stats">
+    <div class="stat"><small>👥 TOTAL VISITORS</small><b id="totalVisits">0</b><span style="color:#0a9d5c;font-size:13px;font-weight:700">▲ All time</span></div>
+    <div class="stat"><small>🛒 ITEMS ADDED TO CART</small><b id="totalCarts">0</b><span style="color:#0a9d5c;font-size:13px;font-weight:700">▲ Live</span></div>
+    <div class="stat"><small>💰 EST. CART VALUE</small><b>₦<span id="totalValue">0</span></b><span style="color:#0a9d5c;font-size:13px;font-weight:700">From carts</span></div>
+    <div class="stat"><small>🔥 TOP FOOD</small><b id="topFoodName" style="font-size:20px">-</b><span style="color:#888;font-size:13px" id="topFoodCount">No data yet</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <h3>🛒 Live Cart Activity</h3>
+      <p id="emptyCart" style="color:#888">No cart activity yet. When customer clicks Add +, e go show here instantly.</p>
+      <table id="cartTable" style="display:none"><thead><tr><th>Food</th><th>Price</th><th>Time</th><th>Status</th></tr></thead><tbody id="cartBody"></tbody></table>
+    </div>
+    <div class="box">
+      <h3>🔥 Most Added Foods</h3>
+      <div id="topFoods"><p style="color:#888">No data yet</p></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>👥 Recent Visitors</h3>
+    <table><thead><tr><th>#</th><th>Page</th><th>Time</th><th>Status</th></tr></thead><tbody id="visitBody"><tr><td colspan="4" style="color:#888">No visits yet. Open chop.html and e go count.</td></tr></tbody></table>
+    <br><button class="btn" onclick="location.reload()">🔄 Refresh</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAM9e_A57cpkSh7yUDMT4yKCjj4ZYGxXdQ",
+  authDomain: "choprush-6a606.firebaseapp.com",
+  projectId: "choprush-6a606",
+  storageBucket: "choprush-6a606.firebasestorage.app",
+  messagingSenderId: "507373404780",
+  appId: "1:507373404780:web:793fae2b93018349b14e49",
+  measurementId: "G-CZJGW9F0Y5"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+document.getElementById('status').innerText = "Connected to Firebase ✅";
+
+let visitsData = [];
+let cartsData = [];
+
+function render(){
+  document.getElementById('totalVisits').innerText = visitsData.length;
+  document.getElementById('totalCarts').innerText = cartsData.length;
+  const totalVal = cartsData.reduce((s,c)=>s+(c.price||0),0);
+  document.getElementById('totalValue').innerText = totalVal.toLocaleString();
+
+  const cartBody = document.getElementById('cartBody');
+  if(cartsData.length){
+    document.getElementById('emptyCart').style.display='none';
+    document.getElementById('cartTable').style.display='table';
+    cartBody.innerHTML = cartsData.slice(0,10).map(c=>`<tr><td><b>${c.food}</b></td><td>₦${(c.price||0).toLocaleString()}</td><td>${c.time||''}</td><td><span class="pill">● Added to Cart</span></td></tr>`).join('');
+  }
+
+  const counts = {};
+  cartsData.forEach(c=> counts[c.food]=(counts[c.food]||0)+1);
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(top.length){
+    document.getElementById('topFoodName').innerText = top[0][0];
+    document.getElementById('topFoodCount').innerText = top[0][1] + "x added";
+    document.getElementById('topFoods').innerHTML = top.slice(0,5).map(([name,count])=>{
+      const pct = Math.round(count / cartsData.length * 100);
+      return `<div class="food-row"><div style="flex:1"><b>${name}</b><div class="bar"><i style="width:${pct}%"></i></div></div><b style="margin-left:12px">${count}x</b></div>`
+    }).join('');
+  }
+
+  const visitBody = document.getElementById('visitBody');
+  if(visitsData.length){
+    visitBody.innerHTML = visitsData.slice(-8).reverse().map((v,i)=>`<tr><td>${i+1}</td><td>${v.page||'Home'}</td><td>${v.time||''}</td><td><span class="pill yellow">Visited</span></td></tr>`).join('');
+  }
+}
+
+onSnapshot(collection(db, "visits"), (snap)=>{
+  visitsData = snap.docs.map(d=>d.data());
+  render();
+});
+onSnapshot(collection(db, "carts"), (snap)=>{
+  cartsData = snap.docs.map(d=>d.data());
+  render();
+});
+</script>
+</body>
+</html>
